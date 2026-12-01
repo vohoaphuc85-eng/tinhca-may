@@ -95,7 +95,7 @@ jobs:
         if: always() && ((github.event_name == 'schedule' && github.event.schedule != '0 23 * * *') || github.event.inputs.luu != '')
         working-directory: web
         env:
-          LUU: ${{ github.event.inputs.luu || (github.event.schedule == '7 22 * * *' && 'tools/chua-noi tools/ai33/ket-qua tools/ai33/viec tools/ai33/chu') || 'tools/muse' }}
+          LUU: ${{ github.event.inputs.luu || (github.event.schedule == '7 22 * * *' && 'tools/chua-noi tools/ai33/ket-qua tools/ai33/viec tools/ai33/chu tools/video/ket-qua tools/video/yt-da-dang.json') || 'tools/muse' }}
           TEN: ${{ github.event.inputs.ten }}
         run: |
           git config user.name "tinhca-bot"; git config user.email "bot@tinhca.org"
