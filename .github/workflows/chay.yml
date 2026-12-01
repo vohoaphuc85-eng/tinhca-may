@@ -5,6 +5,7 @@ name: chạy việc của tinhca-web
 on:
   schedule:
     - cron: '17 3 * * *'   # 10:17 giờ VN: lấy clip Muse làm lúc 8:00 về (tools/muse/lay.py)
+    - cron: '7 22 * * *'   # 05:07 giờ VN: 3 video "Chúa Giêsu nói" gửi Vương qua Telegram (Vương nhờ 1/12/2026, ≤10.000 credit/ngày)
     - cron: '0 23 * * *'   # 06:00 giờ VN: gửi nhắc mỗi sáng (Lời Chúa + bài mới). 23/11: chuyển từ tinhca-web vì kho riêng tư hết lượt chạy
   workflow_dispatch:
     inputs:
@@ -27,7 +28,7 @@ on:
         description: 'Ghi chú cho lần chạy'
         required: false
         default: ''
-run-name: ${{ github.event.inputs.ten || github.event.inputs.lenh || (github.event.schedule == '0 23 * * *' && 'Gửi nhắc mỗi sáng' || 'Lấy clip Muse hằng ngày') }}
+run-name: ${{ github.event.inputs.ten || github.event.inputs.lenh || (github.event.schedule == '0 23 * * *' && 'Gửi nhắc mỗi sáng') || (github.event.schedule == '7 22 * * *' && 'Chúa Giêsu nói mỗi ngày') || 'Lấy clip Muse hằng ngày' }}
 permissions:
   contents: write
 jobs:
@@ -43,14 +44,14 @@ jobs:
           git clone -q --depth 2 "https://x-access-token:${T}@github.com/vohoaphuc85-eng/tinhca-web.git" web
       - name: Cài công cụ
         env:
-          CAI: ${{ github.event.inputs.cai || (github.event.schedule == '0 23 * * *' && 'pywebpush cryptography' || 'boto3') }}
+          CAI: ${{ github.event.inputs.cai || (github.event.schedule == '0 23 * * *' && 'pywebpush cryptography') || (github.event.schedule == '7 22 * * *' && 'boto3 faster-whisper pillow numpy') || 'boto3' }}
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-dejavu-core >/dev/null
           pip install -q $CAI
       - name: Chạy
         working-directory: web
         env:
-          LENH: ${{ github.event.inputs.lenh || (github.event.schedule == '0 23 * * *' && 'python3 tools/push_send.py' || 'python3 tools/muse/lay.py') }}
+          LENH: ${{ github.event.inputs.lenh || (github.event.schedule == '0 23 * * *' && 'python3 tools/push_send.py') || (github.event.schedule == '7 22 * * *' && 'python3 tools/chua-noi/lam.py') || 'python3 tools/muse/lay.py' }}
           K_HOC: ${{ secrets.HOC_PASS }}
           VAPID_SUBJECT: mailto:minhvuong200382@gmail.com
           SITE: https://tinhca.org
@@ -94,7 +95,7 @@ jobs:
         if: always() && ((github.event_name == 'schedule' && github.event.schedule != '0 23 * * *') || github.event.inputs.luu != '')
         working-directory: web
         env:
-          LUU: ${{ github.event.inputs.luu || 'tools/muse' }}
+          LUU: ${{ github.event.inputs.luu || (github.event.schedule == '7 22 * * *' && 'tools/chua-noi tools/ai33/ket-qua tools/ai33/viec tools/ai33/chu') || 'tools/muse' }}
           TEN: ${{ github.event.inputs.ten }}
         run: |
           git config user.name "tinhca-bot"; git config user.email "bot@tinhca.org"
