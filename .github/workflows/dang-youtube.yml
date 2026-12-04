@@ -1,8 +1,8 @@
 name: Đăng YouTube mỗi ngày (Trueway Radio + Vương Tivi)
 on:
   schedule:
-    - cron: '0 12 * * *'
-    - cron: '30 12 * * *'
+    - cron: '0 7 * * *'    # 14:00 giờ VN (4/12: Vương nhờ có video ngày mai trước 18:00)
+    - cron: '30 7 * * *'
   workflow_dispatch:
     inputs:
       viec: {description: 'lc = Trueway Lời Chúa, vtv = Vương Tivi, kiem = chỉ kiểm tra kết nối', required: true, default: 'kiem'}
@@ -34,7 +34,7 @@ jobs:
         id: v
         run: |
           V="${{ github.event.inputs.viec }}"
-          if [ -z "$V" ]; then [ "${{ github.event.schedule }}" = "0 12 * * *" ] && V=lc || V=vtv; fi
+          if [ -z "$V" ]; then [ "${{ github.event.schedule }}" = "0 7 * * *" ] && V=lc || V=vtv; fi
           echo "viec=$V" >> $GITHUB_OUTPUT
       - name: Cài công cụ
         if: steps.v.outputs.viec != 'kiem'
