@@ -98,7 +98,7 @@ jobs:
           LUU: ${{ github.event.inputs.luu || (github.event.schedule == '7 7 * * *' && 'tools/chua-noi tools/ai33/ket-qua tools/ai33/viec tools/ai33/chu tools/video/ket-qua tools/video/yt-da-dang.json') || 'tools/muse' }}
           TEN: ${{ github.event.inputs.ten }}
         run: |
-          git config user.name "tinhca-bot"; git config user.email "bot@tinhca.org"
+          git config user.name "tinhca-bot"; git config user.email "bot@tinhca.org"; git config merge.hopjson.driver "python3 tools/video/hop_json.py %O %A %B"  # 4/12: gộp sổ JSON khi chạy cùng lúc với dang-youtube
           for p in $LUU; do [ -e "$p" ] && git add "$p"; done; true
           git diff --cached --quiet && { echo "không có gì mới"; exit 0; }
           git commit -q -m "tinhca-may: ${TEN:-kết quả} [CI Skip]"
